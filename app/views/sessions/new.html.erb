@@ -1,0 +1,23 @@
+<h1>Log in</h1>
+
+<% if flash[:alert] %>
+  <p style="color:red;"><%= flash[:alert] %></p>
+<% end %>
+
+<form action="/login" method="post">
+  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+
+  <div>
+    <label>Email</label>
+    <input type="email" name="email">
+  </div>
+
+  <div>
+    <label>Password</label>
+    <input type="password" name="password">
+  </div>
+
+  <button type="submit">Log in</button>
+</form>
+
+<p>New here? <a href="/signup">Sign up</a></p>

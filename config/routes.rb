@@ -1,4 +1,15 @@
 Rails.application.routes.draw do
-  # This is a blank app! Pick your first screen, build out the RCAV, and go from there. E.g.:
-  # get("/your_first_screen", { :controller => "pages", :action => "first" })
+  # Home
+  get("/", { controller: "home", action: "index" })
+
+  # Sign up
+  get("/signup",  { controller: "users", action: "new" })
+  post("/users",  { controller: "users", action: "create" })
+
+  # Log in / out
+  get("/login",   { controller: "sessions", action: "new" })
+  post("/login",  { controller: "sessions", action: "create" })
+  delete("/logout", { controller: "sessions", action: "destroy" })
+
+  # Trips
 end
