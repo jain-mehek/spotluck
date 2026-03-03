@@ -10,9 +10,41 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_03_13_202311) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_03_013634) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "itinerary_days", force: :cascade do |t|
+    t.bigint "trip_id"
+    t.integer "day_number"
+    t.date "date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["trip_id", "day_number"], name: "index_itinerary_days_on_trip_id_and_day_number", unique: true
+    t.index ["trip_id"], name: "index_itinerary_days_on_trip_id"
+  end
+
+  create_table "itinerary_items", force: :cascade do |t|
+    t.bigint "itinerary_day_id"
+    t.bigint "spot_id"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["itinerary_day_id", "position"], name: "index_itinerary_items_on_itinerary_day_id_and_position"
+    t.index ["itinerary_day_id", "spot_id"], name: "index_itinerary_items_on_itinerary_day_id_and_spot_id", unique: true
+    t.index ["itinerary_day_id"], name: "index_itinerary_items_on_itinerary_day_id"
+    t.index ["spot_id"], name: "index_itinerary_items_on_spot_id"
+  end
+
+  create_table "likes", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "spot_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["spot_id"], name: "index_likes_on_spot_id"
+    t.index ["user_id", "spot_id"], name: "index_likes_on_user_id_and_spot_id", unique: true
+    t.index ["user_id"], name: "index_likes_on_user_id"
+  end
 
   create_table "solid_cable_messages", force: :cascade do |t|
     t.binary "channel", null: false
@@ -156,10 +188,81 @@ ActiveRecord::Schema[8.0].define(version: 2025_03_13_202311) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "spot_comments", force: :cascade do |t|
+    t.bigint "spot_id"
+    t.bigint "user_id"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["spot_id"], name: "index_spot_comments_on_spot_id"
+    t.index ["user_id"], name: "index_spot_comments_on_user_id"
+  end
+
+  create_table "spots", force: :cascade do |t|
+    t.bigint "trip_id", null: false
+    t.bigint "suggested_by_id", null: false
+    t.string "spot_name", null: false
+    t.string "address"
+    t.decimal "lat", precision: 10, scale: 6
+    t.decimal "lng", precision: 10, scale: 6
+    t.string "google_place_id", null: false
+    t.string "category"
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["suggested_by_id"], name: "index_spots_on_suggested_by_id"
+    t.index ["trip_id", "category"], name: "index_spots_on_trip_id_and_category"
+    t.index ["trip_id", "google_place_id"], name: "index_spots_on_trip_id_and_google_place_id", unique: true
+    t.index ["trip_id"], name: "index_spots_on_trip_id"
+  end
+
+  create_table "trip_memberships", force: :cascade do |t|
+    t.bigint "trip_id"
+    t.bigint "user_id"
+    t.string "role"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["trip_id", "user_id"], name: "index_trip_memberships_on_trip_id_and_user_id", unique: true
+    t.index ["trip_id"], name: "index_trip_memberships_on_trip_id"
+    t.index ["user_id"], name: "index_trip_memberships_on_user_id"
+  end
+
+  create_table "trips", force: :cascade do |t|
+    t.string "trip_name", null: false
+    t.string "place"
+    t.date "start_date"
+    t.date "end_date"
+    t.bigint "created_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_trips_on_created_by_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+  end
+
+  add_foreign_key "itinerary_days", "trips"
+  add_foreign_key "itinerary_items", "itinerary_days"
+  add_foreign_key "itinerary_items", "spots"
+  add_foreign_key "likes", "spots"
+  add_foreign_key "likes", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "spot_comments", "spots"
+  add_foreign_key "spot_comments", "users"
+  add_foreign_key "spots", "trips"
+  add_foreign_key "spots", "users", column: "suggested_by_id"
+  add_foreign_key "trip_memberships", "trips"
+  add_foreign_key "trip_memberships", "users"
+  add_foreign_key "trips", "users", column: "created_by_id"
 end
