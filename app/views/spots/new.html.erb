@@ -22,12 +22,12 @@
   <div style="margin-top: 10px;">
     <label>Category</label>
     <select name="spot[category]">
-      <option value="">-- choose --</option>
-      <option value="restaurant">restaurant</option>
-      <option value="museum">museum</option>
-      <option value="bar">bar</option>
-      <option value="park">park</option>
-      <option value="activity">activity</option>
+      <option value="">-- Choose --</option>
+
+      <% categories = ["Restaurant", "Cafe", "Bar", "Nightlife", "Museum", "Gallery", "Landmark", "Viewpoint", "Park", "Beach", "Hike", "Shopping", "Market", "Entertainment", "Activity", "Hotel", "Other"] %>
+      <% categories.each do |cat| %>
+        <option value="<%= cat %>"><%= cat %></option>
+      <% end %>
     </select>
   </div>
 

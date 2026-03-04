@@ -52,13 +52,28 @@
 
 <script>
   function categoryColor(category) {
-    switch ((category || "").toLowerCase()) {
-      case "restaurant": return "red";
-      case "museum": return "blue";
-      case "bar": return "purple";
-      case "park": return "green";
-      default: return "gray";
-    }
+    const c = (category || "").toLowerCase().trim();
+
+    // Food & Drink (red)
+    if (["restaurant", "cafe", "bar", "nightlife"].includes(c)) return "#E53935";
+
+    // Sightseeing (blue)
+    if (["museum", "art gallery", "landmark", "viewpoint"].includes(c)) return "#1E88E5";
+
+    // Outdoors (green)
+    if (["park", "beach", "hike", "outdoor"].includes(c)) return "#43A047";
+
+    // Shopping (orange)
+    if (["shopping", "market"].includes(c)) return "#FB8C00";
+
+    // Activities (purple)
+    if (["entertainment", "activity"].includes(c)) return "#8E24AA";
+
+    // Lodging (teal)
+    if (["hotel"].includes(c)) return "#00897B";
+
+    // Other (gray)
+    return "#546E7A";
   }
 
   function initTripMap() {
@@ -124,7 +139,32 @@
     <li style="margin-bottom: 24px;">
       <div>
         <strong><%= spot.spot_name %></strong>
-        <% if spot.category.present? %> — <%= spot.category %><% end %>
+        <% if spot.category.present? %>
+          <% category = spot.category.downcase %>
+
+          <% color =
+            if ["restaurant","cafe","bar","nightlife"].include?(category)
+              "#E53935"
+            elsif ["museum","art gallery","landmark","viewpoint"].include?(category)
+              "#1E88E5"
+            elsif ["park","beach","hike","outdoor"].include?(category)
+              "#43A047"
+            elsif ["shopping","market"].include?(category)
+              "#FB8C00"
+            elsif ["entertainment","activity"].include?(category)
+              "#8E24AA"
+            elsif ["hotel"].include?(category)
+              "#00897B"
+            else
+              "#546E7A"
+            end
+          %>
+
+          —
+          <span style="color:<%= color %>; font-weight:600;">
+            <%= spot.category %>
+          </span>
+        <% end %>
 
         <% if spot.note.present? %>
           <br>
@@ -160,6 +200,13 @@
             <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
             <button type="submit" onclick="return confirm('Delete this spot?');">Delete spot</button>
           </form>
+
+          <% is_owner = (@membership&.role == "owner") %>
+          <% is_creator = (spot.suggested_by_id == current_user.id) %>
+
+          <% if is_owner || is_creator %>
+            <a href="/spots/<%= spot.id %>/edit">Edit</a>
+          <% end %>
         <% end %>
       </div>
 

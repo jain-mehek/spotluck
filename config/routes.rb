@@ -21,6 +21,8 @@ Rails.application.routes.draw do
   get("/trips/:trip_id/spots/new", { controller: "spots", action: "new" })
   post("/trips/:trip_id/spots",    { controller: "spots", action: "create" })
   delete("/spots/:id", { controller: "spots", action: "destroy" })
+  get("/spots/:id/edit", { controller: "spots", action: "edit" })
+  patch("/spots/:id",    { controller: "spots", action: "update" })
 
   # Likes
   post("/spots/:spot_id/likes",   { controller: "likes", action: "create" })
