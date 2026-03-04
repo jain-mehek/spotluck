@@ -1,3 +1,13 @@
+<% content_for :breadcrumb do %>
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/trips">Trips</a></li>
+      <li><a href="/trips/<%= @trip.id %>"><%= @trip.trip_name %></a></li>
+      <li>Add Spot</li>
+    </ul>
+  </nav>
+<% end %>
+
 <h1>Add a Spot to <%= @trip.trip_name %></h1>
 
 <% if flash[:alert] %>
@@ -38,8 +48,6 @@
 
   <button type="submit" style="margin-top: 10px;">Save Spot</button>
 </form>
-
-<p><a href="/trips/<%= @trip.id %>">Back to trip</a></p>
 
 <script>
   function initSpotAutocomplete() {
