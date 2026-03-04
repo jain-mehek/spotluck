@@ -24,7 +24,9 @@ class TripsController < ApplicationController
 
   def show
     @trip = Trip.find(params[:id])
-
+    @membership = TripMembership.find_by(trip: @trip, user: current_user)
+    @memberships = @trip.trip_memberships.includes(:user)
+    @membership = TripMembership.find_by(trip: @trip, user: current_user)
     # basic authorization: must be a member
     unless @trip.users.exists?(id: current_user.id)
       redirect_to "/trips", alert: "You do not have access to that trip."
@@ -32,7 +34,8 @@ class TripsController < ApplicationController
     end
 
     @memberships = @trip.trip_memberships.includes(:user)
-    @spots = @trip.spots.order(created_at: :desc)
+    @spots = @trip.spots.includes(:likes, spot_comments: :user).order(created_at: :desc)
+    @itinerary_days = @trip.itinerary_days.includes(itinerary_items: :spot).order(:day_number)
   end
 
   private

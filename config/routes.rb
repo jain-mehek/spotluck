@@ -20,4 +20,26 @@ Rails.application.routes.draw do
   # Spots
   get("/trips/:trip_id/spots/new", { controller: "spots", action: "new" })
   post("/trips/:trip_id/spots",    { controller: "spots", action: "create" })
+  delete("/spots/:id", { controller: "spots", action: "destroy" })
+
+  # Likes
+  post("/spots/:spot_id/likes",   { controller: "likes", action: "create" })
+  delete("/spots/:spot_id/likes", { controller: "likes", action: "destroy" })
+
+  # Comments
+  post("/spots/:spot_id/comments", { controller: "spot_comments", action: "create" })
+  delete("/spot_comments/:id",     { controller: "spot_comments", action: "destroy" })
+
+  # Itinerary days
+  post("/trips/:trip_id/itinerary_days", { controller: "itinerary_days", action: "create" })
+  delete("/itinerary_days/:id", { controller: "itinerary_days", action: "destroy" })
+
+  # Itinerary items (assign spot to a day + ordering)
+  post("/itinerary_days/:itinerary_day_id/items", { controller: "itinerary_items", action: "create" })
+  patch("/itinerary_items/:id", { controller: "itinerary_items", action: "update" })
+  delete("/itinerary_items/:id", { controller: "itinerary_items", action: "destroy" })
+
+  # Trip Memberships
+  post("/trips/:trip_id/memberships", { controller: "trip_memberships", action: "create" })
+  delete("/trip_memberships/:id",     { controller: "trip_memberships", action: "destroy" })
 end

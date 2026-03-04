@@ -39,4 +39,7 @@ class Spot < ApplicationRecord
 
   validates :spot_name, presence: true
   validates :google_place_id, presence: true
+
+  validates :lat, presence: true
+  validates :lng, presence: true
 end

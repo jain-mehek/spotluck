@@ -8,34 +8,18 @@
   <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
   <div>
-    <label>Name</label>
-    <input type="text" name="spot[spot_name]" value="<%= @spot.spot_name %>">
+    <label>Search for a place</label>
+    <input id="place-search" type="text" placeholder="Start typing a place..." style="width: 70%;">
   </div>
 
-  <div>
-    <label>Address</label>
-    <input type="text" name="spot[address]" value="<%= @spot.address %>">
-  </div>
+  <!-- These get auto-filled by Google -->
+  <input type="hidden" id="spot_name" name="spot[spot_name]">
+  <input type="hidden" id="address" name="spot[address]">
+  <input type="hidden" id="lat" name="spot[lat]">
+  <input type="hidden" id="lng" name="spot[lng]">
+  <input type="hidden" id="google_place_id" name="spot[google_place_id]">
 
-  <div>
-    <label>Latitude</label>
-    <input type="text" name="spot[lat]" value="<%= @spot.lat %>">
-  </div>
-
-  <div>
-    <label>Longitude</label>
-    <input type="text" name="spot[lng]" value="<%= @spot.lng %>">
-  </div>
-
-  <div>
-    <label>Google Place ID</label>
-    <input type="text" name="spot[google_place_id]" value="<%= @spot.google_place_id %>">
-    <p style="font-size: 0.9em; color: #666;">
-      For now, type a placeholder like <code>manual_123</code>. Later this will be filled automatically by Google.
-    </p>
-  </div>
-
-  <div>
+  <div style="margin-top: 10px;">
     <label>Category</label>
     <select name="spot[category]">
       <option value="">-- choose --</option>
@@ -47,12 +31,42 @@
     </select>
   </div>
 
-  <div>
+  <div style="margin-top: 10px;">
     <label>Why this place? (note)</label>
-    <textarea name="spot[note]"><%= @spot.note %></textarea>
+    <textarea name="spot[note]"></textarea>
   </div>
 
-  <button type="submit">Save Spot</button>
+  <button type="submit" style="margin-top: 10px;">Save Spot</button>
 </form>
 
 <p><a href="/trips/<%= @trip.id %>">Back to trip</a></p>
+
+<script>
+  function initSpotAutocomplete() {
+    const input = document.getElementById("place-search");
+    if (!input) return;
+
+    const autocomplete = new google.maps.places.Autocomplete(input, {
+      fields: ["place_id", "name", "formatted_address", "geometry"],
+    });
+
+    autocomplete.addListener("place_changed", () => {
+      const place = autocomplete.getPlace();
+
+      if (!place.geometry || !place.geometry.location) {
+        alert("No details available for that selection. Try a different place.");
+        return;
+      }
+
+      document.getElementById("spot_name").value = place.name || "";
+      document.getElementById("address").value = place.formatted_address || "";
+      document.getElementById("google_place_id").value = place.place_id || "";
+      document.getElementById("lat").value = place.geometry.location.lat();
+      document.getElementById("lng").value = place.geometry.location.lng();
+    });
+  }
+</script>
+
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=<%= ENV["GOOGLE_MAPS_API_KEY"] %>&libraries=places&callback=initSpotAutocomplete">
+</script>

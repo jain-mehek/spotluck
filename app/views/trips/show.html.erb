@@ -1,5 +1,7 @@
 <h1><%= @trip.trip_name %></h1>
+
 <p><strong>Place:</strong> <%= @trip.place.presence || "—" %></p>
+
 <p><strong>Dates:</strong>
   <% if @trip.start_date && @trip.end_date %>
     <%= @trip.start_date %> → <%= @trip.end_date %>
@@ -8,39 +10,44 @@
   <% end %>
 </p>
 
+<p><a href="/trips">Back to trips</a></p>
+
 <hr>
 
 <h2>Members</h2>
+
 <ul>
   <% @memberships.each do |m| %>
     <li>
       <%= m.user.username %> (<%= m.user.email %>) — <%= m.role || "member" %>
+
+      <% if @membership&.role == "owner" && m.role != "owner" %>
+        <form action="/trip_memberships/<%= m.id %>" method="post" style="display:inline;">
+          <input type="hidden" name="_method" value="delete">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          <button type="submit" onclick="return confirm('Remove this member?');">Remove</button>
+        </form>
+      <% end %>
     </li>
   <% end %>
 </ul>
+
+<% if @membership&.role == "owner" %>
+  <h3>Add member by email</h3>
+  <form action="/trips/<%= @trip.id %>/memberships" method="post">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <input type="email" name="email" placeholder="friend@example.com" required>
+    <button type="submit">Add</button>
+  </form>
+<% end %>
 
 <hr>
-
-<h2>Spots</h2>
-<p><a href="/trips/<%= @trip.id %>/spots/new">+ Add spot</a></p>
-
-<ul>
-  <% @spots.each do |spot| %>
-    <li>
-      <strong><%= spot.spot_name %></strong>
-      <% if spot.category.present? %> — <%= spot.category %><% end %>
-      <% if spot.note.present? %><br><em><%= spot.note %></em><% end %>
-      <br>
-      <small>Added by <%= spot.suggested_by.username %></small>
-    </li>
-  <% end %>
-</ul>
 
 <h2>Map</h2>
 <div id="trip-map" style="height: 400px; width: 100%; border: 1px solid #ddd;"></div>
 
 <script>
-  window.SPOTLUCK_SPOTS = <%= raw(@spots.to_json(only: [:id, :spot_name, :lat, :lng, :category])) %>;
+  window.SPOTLUCK_SPOTS = <%= raw(json_escape(@spots.to_json(only: [:id, :spot_name, :lat, :lng, :category]))) %>;
 </script>
 
 <script>
@@ -95,7 +102,7 @@
       bounds.extend(pos);
     });
 
-    if (spots.length > 0 && !bounds.isEmpty()) {
+    if (!bounds.isEmpty()) {
       map.fitBounds(bounds);
     }
   }
@@ -105,4 +112,145 @@
   src="https://maps.googleapis.com/maps/api/js?key=<%= ENV["GOOGLE_MAPS_API_KEY"] %>&callback=initTripMap">
 </script>
 
-<p><a href="/trips">Back to trips</a></p>
+<hr>
+
+<h2>Spots</h2>
+<p><a href="/trips/<%= @trip.id %>/spots/new">+ Add spot</a></p>
+
+<ul>
+  <% is_owner = (@membership&.role == "owner") %>
+
+  <% @spots.each do |spot| %>
+    <li style="margin-bottom: 24px;">
+      <div>
+        <strong><%= spot.spot_name %></strong>
+        <% if spot.category.present? %> — <%= spot.category %><% end %>
+
+        <% if spot.note.present? %>
+          <br>
+          <em><%= spot.note %></em>
+        <% end %>
+
+        <br>
+        <small>Added by <%= spot.suggested_by.username %></small>
+      </div>
+
+      <div style="margin-top: 8px;">
+        Likes: <%= spot.likes.size %>
+
+        <% liked = spot.likes.any? { |l| l.user_id == current_user.id } %>
+
+        <% if liked %>
+          <form action="/spots/<%= spot.id %>/likes" method="post" style="display:inline;">
+            <input type="hidden" name="_method" value="delete">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit">Unlike</button>
+          </form>
+        <% else %>
+          <form action="/spots/<%= spot.id %>/likes" method="post" style="display:inline;">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit">Like</button>
+          </form>
+        <% end %>
+
+        <% is_creator = (spot.suggested_by_id == current_user.id) %>
+        <% if is_owner || is_creator %>
+          <form action="/spots/<%= spot.id %>" method="post" style="display:inline;">
+            <input type="hidden" name="_method" value="delete">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit" onclick="return confirm('Delete this spot?');">Delete spot</button>
+          </form>
+        <% end %>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <h4>Comments</h4>
+
+        <ul>
+          <% spot.spot_comments.each do |c| %>
+            <li>
+              <strong><%= c.user.username %>:</strong>
+              <%= c.body %>
+
+              <% if c.user_id == current_user.id %>
+                <form action="/spot_comments/<%= c.id %>" method="post" style="display:inline;">
+                  <input type="hidden" name="_method" value="delete">
+                  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+                  <button type="submit">Delete</button>
+                </form>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+
+        <form action="/spots/<%= spot.id %>/comments" method="post" style="margin-top: 8px;">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          <input type="text" name="body" placeholder="Add a comment..." style="width: 60%;">
+          <button type="submit">Post</button>
+        </form>
+      </div>
+    </li>
+  <% end %>
+</ul>
+
+<hr>
+
+<h2>Itinerary</h2>
+
+<form action="/trips/<%= @trip.id %>/itinerary_days" method="post">
+  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+  <button type="submit">+ Add Day</button>
+</form>
+
+<% if @itinerary_days.any? %>
+  <% @itinerary_days.each do |day| %>
+    <div style="margin-top: 16px; padding: 12px; border: 1px solid #ddd;">
+      <h3>
+        Day <%= day.day_number %>
+        <% if @membership&.role == "owner" %>
+          <form action="/itinerary_days/<%= day.id %>" method="post" style="display:inline;">
+            <input type="hidden" name="_method" value="delete">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit" onclick="return confirm('Delete this day and its items?');">Delete day</button>
+          </form>
+        <% end %>
+      </h3>
+
+      <ul>
+        <% day.itinerary_items.order(:position).each do |item| %>
+          <li>
+            <%= item.position %>. <%= item.spot.spot_name %>
+
+            <form action="/itinerary_items/<%= item.id %>" method="post" style="display:inline;">
+              <input type="hidden" name="_method" value="delete">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <button type="submit">Remove</button>
+            </form>
+
+            <form action="/itinerary_items/<%= item.id %>" method="post" style="display:inline;">
+              <input type="hidden" name="_method" value="patch">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <input type="number" name="position" min="1" value="<%= item.position %>" style="width: 70px;">
+              <button type="submit">Set order</button>
+            </form>
+          </li>
+        <% end %>
+      </ul>
+
+      <form action="/itinerary_days/<%= day.id %>/items" method="post">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+
+        <label>Add spot to this day:</label>
+        <select name="spot_id">
+          <% @spots.each do |spot| %>
+            <option value="<%= spot.id %>"><%= spot.spot_name %></option>
+          <% end %>
+        </select>
+
+        <button type="submit">Add</button>
+      </form>
+    </div>
+  <% end %>
+<% else %>
+  <p>No itinerary days yet. Click “Add Day”.</p>
+<% end %>
