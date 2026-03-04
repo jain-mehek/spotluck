@@ -356,9 +356,7 @@
               <form action="/itinerary_items/<%= item.id %>" method="post" style="margin:0;">
                 <input type="hidden" name="_method" value="delete">
                 <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-                <button type="submit" class="secondary" style="padding: 0.2rem 0.55rem; font-size: 0.9em;">
-                  Remove
-                </button>
+                <button type="submit" class="it-x" aria-label="Remove" title="Remove">×</button>
               </form>
             </li>
           <% end %>

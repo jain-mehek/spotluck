@@ -39,6 +39,58 @@
         min-height: 0 !important;
         border-radius: 0 !important;
       }
+
+      /* Make itinerary rows slimmer */
+      .itinerary-item {
+        padding: 4px 8px !important;
+        margin-bottom: 6px !important;
+        border-radius: 10px !important;
+        min-height: 0 !important;
+        line-height: 1.2 !important;
+      }
+
+      /* Small unobtrusive X button (same vibe as borders) */
+      .itinerary-item .it-x {
+        all: unset !important;                 /* removes Pico + browser button styles */
+        -webkit-appearance: none !important;
+        appearance: none !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        width: 20px !important;
+        height: 20px !important;
+
+        font-size: 18px !important;
+        line-height: 1 !important;
+        font-weight: 600 !important;
+
+        color: #aaa !important;                /* border-ish */
+        cursor: pointer !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      /* hover: slightly darker, still unobtrusive */
+      .itinerary-item .it-x:hover {
+        color: #666 !important;
+      }
+
+      /* remove the blue focus box */
+      .itinerary-item .it-x:focus,
+      .itinerary-item .it-x:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
+      /* optional: make the drag handle a bit tighter too */
+      .itinerary-item [title="Drag to reorder"] {
+        line-height: 1 !important;
+      }
     </style>
 
     <%= yield :head %>
