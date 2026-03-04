@@ -254,19 +254,23 @@
         <% if spot.spot_comments.any? %>
           <ul style="margin-top: 0;">
             <% spot.spot_comments.each do |c| %>
-              <li>
-                <strong><%= c.user.username %>:</strong> <%= c.body %>
+              <li style="display:flex; align-items:flex-start; gap:10px;">
+                <span style="flex:1; min-width:0;">
+                  <strong><%= c.user.username %>:</strong> <%= c.body %>
+                </span>
 
                 <% if c.user_id == current_user.id %>
-                  <form action="/spot_comments/<%= c.id %>" method="post" style="display:inline;">
-                    <input type="hidden" name="_method" value="delete">
-                    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-                    <button type="submit"
-                            class="secondary"
-                            style="padding: 0.15rem 0.45rem; font-size: 0.85em;">
-                      Delete
-                    </button>
-                  </form>
+                  <span style="margin-left:auto; white-space:nowrap;">
+                    <form action="/spot_comments/<%= c.id %>" method="post" style="display:inline;">
+                      <input type="hidden" name="_method" value="delete">
+                      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+                      <button type="submit"
+                              style="all: unset; color: var(--pico-primary); cursor: pointer; text-decoration: underline; font-size: 0.9em;"
+                              onclick="return confirm('Delete this comment?');">
+                        Delete
+                      </button>
+                    </form>
+                  </span>
                 <% end %>
               </li>
             <% end %>
@@ -315,10 +319,11 @@
           <form action="/itinerary_days/<%= day.id %>" method="post" style="margin:0;">
             <input type="hidden" name="_method" value="delete">
             <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-            <button type="submit" class="secondary"
-                    onclick="return confirm('Delete this day and its items?');">
-              Delete day
-            </button>
+          <button type="submit"
+                  style="all: unset; color: var(--pico-primary); cursor: pointer; text-decoration: underline;"
+                  onclick="return confirm('Delete this day and its items?');">
+            Delete day
+          </button>
           </form>
         <% end %>
       </header>
