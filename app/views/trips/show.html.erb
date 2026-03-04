@@ -279,12 +279,20 @@
           <p><small>No comments yet.</small></p>
         <% end %>
 
-        <form action="/spots/<%= spot.id %>/comments" method="post" class="d-flex gap-2 align-items-center">
+        <form action="/spots/<%= spot.id %>/comments" method="post"
+      class="sl-inline-form d-flex gap-2 align-items-stretch"
+      style="margin:0;">
           <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-          <input type="text" name="body" placeholder="Add a comment..." style="margin:0;">
+
+          <input type="text"
+                name="body"
+                placeholder="Add a comment..."
+                class="sl-grow"
+                style="margin:0;" />
+
           <button type="submit"
-                  class="secondary"
-                  style="padding: 0.2rem 0.6rem; font-size: 0.9em;">
+                  class="secondary sl-btn"
+                  style="margin:0;">
             Post
           </button>
         </form>
@@ -360,18 +368,19 @@
       <% end %>
 
       <form action="/itinerary_days/<%= day.id %>/items" method="post"
-            class="d-flex gap-2 align-items-center mt-3">
+      class="sl-inline-form d-flex gap-2 align-items-stretch mt-3"
+      style="margin:0;">
         <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
-        <label class="m-0" style="white-space: nowrap;">Add spot:</label>
+        <label class="m-0" style="white-space: nowrap; align-self:center;">Add spot:</label>
 
-        <select name="spot_id" class="m-0">
+        <select name="spot_id" class="m-0 sl-grow">
           <% @spots.each do |spot| %>
             <option value="<%= spot.id %>"><%= spot.spot_name %></option>
           <% end %>
         </select>
 
-        <button type="submit" class="secondary" style="padding: 0.25rem 0.75rem;">
+        <button type="submit" class="secondary sl-btn" style="margin:0;">
           Add
         </button>
       </form>
