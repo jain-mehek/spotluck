@@ -283,48 +283,50 @@
 
 <hr>
 
-<article>
-  <header class="d-flex justify-content-between align-items-center gap-3">
-    <h2 class="m-0">Itinerary</h2>
+<h2>Itinerary</h2>
 
-    <form action="/trips/<%= @trip.id %>/itinerary_days" method="post" class="m-0">
-      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-      <button type="submit">+ Add Day</button>
-    </form>
-  </header>
+<p>
+  <form action="/trips/<%= @trip.id %>/itinerary_days" method="post" style="display:inline;">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <button type="submit" role="button">+ Add Day</button>
+  </form>
+</p>
 
-  <% if @itinerary_days.any? %>
-    <% @itinerary_days.each do |day| %>
-      <article style="margin-top: 16px;">
-        <header class="d-flex justify-content-between align-items-center gap-3">
-          <div>
-            <h3 class="m-0">Day <%= day.day_number %></h3>
-            <% if day.date.present? %>
-              <small><%= day.date.strftime("%B %-d, %Y") %></small>
-            <% end %>
-          </div>
-
-          <% if @membership&.role == "owner" %>
-            <form action="/itinerary_days/<%= day.id %>" method="post" class="m-0">
-              <input type="hidden" name="_method" value="delete">
-              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-              <button type="submit" class="secondary"
-                      onclick="return confirm('Delete this day and its items?');">
-                Delete day
-              </button>
-            </form>
+<% if @itinerary_days.any? %>
+  <% @itinerary_days.each do |day| %>
+    <article style="margin-bottom: 16px;">
+      <header class="d-flex justify-content-between align-items-center gap-3">
+        <div>
+          <h3 class="m-0">Day <%= day.day_number %></h3>
+          <% if day.date.present? %>
+            <small><%= day.date.strftime("%B %-d, %Y") %></small>
           <% end %>
-        </header>
+        </div>
 
-        <% items = day.itinerary_items.includes(:spot).order(:position) %>
+        <% if @membership&.role == "owner" %>
+          <form action="/itinerary_days/<%= day.id %>" method="post" style="margin:0;">
+            <input type="hidden" name="_method" value="delete">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit" class="secondary"
+                    onclick="return confirm('Delete this day and its items?');">
+              Delete day
+            </button>
+          </form>
+        <% end %>
+      </header>
 
-        <ul class="itinerary-list" data-day-id="<%= day.id %>" style="list-style: none; padding-left: 0; margin-top: 12px;">
+      <% items = day.itinerary_items.includes(:spot).order(:position) %>
+
+      <% if items.any? %>
+        <ul class="itinerary-list"
+            data-day-id="<%= day.id %>"
+            style="list-style:none; padding-left:0; margin: 12px 0 0 0;">
           <% items.each do |item| %>
             <li class="itinerary-item"
                 draggable="true"
                 data-item-id="<%= item.id %>"
-                style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid #ddd; border-radius:8px; margin-bottom:8px;">
-              
+                style="display:flex; align-items:center; justify-content:space-between; gap:10px;
+                       padding:10px; border:1px solid #ddd; border-radius:10px; margin-bottom:8px;">
               <span style="display:flex; align-items:center; gap:10px;">
                 <span title="Drag to reorder" style="cursor: grab; user-select:none;">☰</span>
                 <span><%= item.spot.spot_name %></span>
@@ -333,35 +335,38 @@
               <form action="/itinerary_items/<%= item.id %>" method="post" style="margin:0;">
                 <input type="hidden" name="_method" value="delete">
                 <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-                <button type="submit" class="secondary" style="padding: 0.2rem 0.55rem; font-size: 0.9em;">Remove</button>
+                <button type="submit" class="secondary" style="padding: 0.2rem 0.55rem; font-size: 0.9em;">
+                  Remove
+                </button>
               </form>
             </li>
           <% end %>
         </ul>
+      <% else %>
+        <p><small>No spots in this day yet.</small></p>
+      <% end %>
 
-        <!-- Add spot to this day -->
-        <form action="/itinerary_days/<%= day.id %>/items" method="post"
-              class="d-flex gap-2 align-items-center mt-3">
-          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      <form action="/itinerary_days/<%= day.id %>/items" method="post"
+            class="d-flex gap-2 align-items-center mt-3">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
-          <label class="m-0" style="white-space: nowrap;">Add spot:</label>
+        <label class="m-0" style="white-space: nowrap;">Add spot:</label>
 
-          <select name="spot_id" class="m-0">
-            <% @spots.each do |spot| %>
-              <option value="<%= spot.id %>"><%= spot.spot_name %></option>
-            <% end %>
-          </select>
+        <select name="spot_id" class="m-0">
+          <% @spots.each do |spot| %>
+            <option value="<%= spot.id %>"><%= spot.spot_name %></option>
+          <% end %>
+        </select>
 
-          <button type="submit" class="secondary" style="padding: 0.25rem 0.75rem;">
-            Add
-          </button>
-        </form>
-      </article>
-    <% end %>
-  <% else %>
-    <p>No itinerary days yet. Click “Add Day”.</p>
+        <button type="submit" class="secondary" style="padding: 0.25rem 0.75rem;">
+          Add
+        </button>
+      </form>
+    </article>
   <% end %>
-</article>
+<% else %>
+  <p>No itinerary days yet. Click “Add Day”.</p>
+<% end %>
 
 <script>
   (function() {
