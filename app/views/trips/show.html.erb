@@ -25,15 +25,23 @@
 
 <ul>
   <% @memberships.each do |m| %>
-    <li>
-      <%= m.user.username %> (<%= m.user.email %>) — <%= m.role || "member" %>
+    <li style="display:flex; align-items:center; gap:12px;">
+      <span>
+        <%= m.user.username %> (<%= m.user.email %>) — <%= m.role || "member" %>
+      </span>
 
       <% if @membership&.role == "owner" && m.role != "owner" %>
-        <form action="/trip_memberships/<%= m.id %>" method="post" style="display:inline;">
-          <input type="hidden" name="_method" value="delete">
-          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-          <button type="submit" onclick="return confirm('Remove this member?');">Remove</button>
-        </form>
+        <span style="margin-left:auto; white-space:nowrap;">
+          <form action="/trip_memberships/<%= m.id %>" method="post" style="display:inline;">
+            <input type="hidden" name="_method" value="delete">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit"
+                    style="all: unset; color: var(--pico-primary); cursor: pointer; text-decoration: underline;"
+                    onclick="return confirm('Remove this member?');">
+              Remove
+            </button>
+          </form>
+        </span>
       <% end %>
     </li>
   <% end %>
