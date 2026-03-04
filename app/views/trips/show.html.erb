@@ -1,16 +1,23 @@
+<% content_for :breadcrumb do %>
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/trips">Trips</a></li>
+      <li><%= @trip.trip_name %></li>
+    </ul>
+  </nav>
+<% end %>
+
 <h1><%= @trip.trip_name %></h1>
 
-<p><strong>Place:</strong> <%= @trip.place.presence || "—" %></p>
+<p><%= @trip.place.presence || "—" %></p>
 
-<p><strong>Dates:</strong>
+<p>
   <% if @trip.start_date && @trip.end_date %>
-    <%= @trip.start_date %> → <%= @trip.end_date %>
+    <%= @trip.start_date.strftime("%B %-d, %Y") %> → <%= @trip.end_date.strftime("%B %-d, %Y") %>
   <% else %>
     —
   <% end %>
 </p>
-
-<p><a href="/trips">Back to trips</a></p>
 
 <hr>
 
@@ -130,174 +137,294 @@
 <hr>
 
 <h2>Spots</h2>
-<p><a href="/trips/<%= @trip.id %>/spots/new">+ Add spot</a></p>
 
-<ul>
-  <% is_owner = (@membership&.role == "owner") %>
+<p>
+  <a href="/trips/<%= @trip.id %>/spots/new" role="button">+ Add spot</a>
+</p>
 
-  <% @spots.each do |spot| %>
-    <li style="margin-bottom: 24px;">
+<% is_owner = (@membership&.role == "owner") %>
+
+<% @spots.each do |spot| %>
+  <% is_creator = (spot.suggested_by_id == current_user.id) %>
+
+  <% # --- category color mapping (same as your map groups) --- %>
+  <% if spot.category.present? %>
+    <% category = spot.category.downcase %>
+    <% color =
+      if ["restaurant","cafe","bar","nightlife"].include?(category)
+        "#E53935"
+      elsif ["museum","art gallery","landmark","viewpoint"].include?(category)
+        "#1E88E5"
+      elsif ["park","beach","hike","outdoor"].include?(category)
+        "#43A047"
+      elsif ["shopping","market"].include?(category)
+        "#FB8C00"
+      elsif ["entertainment","activity"].include?(category)
+        "#8E24AA"
+      elsif ["hotel"].include?(category)
+        "#00897B"
+      else
+        "#546E7A"
+      end
+    %>
+  <% else %>
+    <% color = "#546E7A" %>
+  <% end %>
+
+  <article id="spot-<%= spot.id %>">
+    <header class="d-flex justify-content-between align-items-start gap-3">
       <div>
-        <strong><%= spot.spot_name %></strong>
-        <% if spot.category.present? %>
-          <% category = spot.category.downcase %>
-
-          <% color =
-            if ["restaurant","cafe","bar","nightlife"].include?(category)
-              "#E53935"
-            elsif ["museum","art gallery","landmark","viewpoint"].include?(category)
-              "#1E88E5"
-            elsif ["park","beach","hike","outdoor"].include?(category)
-              "#43A047"
-            elsif ["shopping","market"].include?(category)
-              "#FB8C00"
-            elsif ["entertainment","activity"].include?(category)
-              "#8E24AA"
-            elsif ["hotel"].include?(category)
-              "#00897B"
-            else
-              "#546E7A"
-            end
-          %>
-
-          —
-          <span style="color:<%= color %>; font-weight:600;">
-            <%= spot.category %>
-          </span>
-        <% end %>
-
-        <% if spot.note.present? %>
-          <br>
-          <em><%= spot.note %></em>
-        <% end %>
-
-        <br>
-        <small>Added by <%= spot.suggested_by.username %></small>
+        <strong style="font-size: 1.05rem;"><%= spot.spot_name %></strong>
       </div>
 
-      <div style="margin-top: 8px;">
-        Likes: <%= spot.likes.size %>
+      <% if is_owner || is_creator %>
+        <div class="text-end" style="white-space: nowrap;">
+          <a href="/spots/<%= spot.id %>/edit">Edit</a>
+          <span style="opacity:0.5;">·</span>
+          <form action="/spots/<%= spot.id %>" method="post" style="display:inline;">
+            <input type="hidden" name="_method" value="delete">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit"
+                    style="all: unset; color: var(--pico-primary); cursor: pointer; text-decoration: underline;"
+                    onclick="return confirm('Delete this spot?');">
+              Delete
+            </button>
+          </form>
+        </div>
+      <% end %>
+    </header>
 
+    <small class="d-block" style="margin-top: 6px;">
+      <span style="color:<%= color %>; font-weight: 600;"><%= spot.category.presence || "Other" %></span>
+      · added by <%= spot.suggested_by.username %>
+    </small>
+
+    <% if spot.note.present? %>
+      <p style="margin-top: 10px; margin-bottom: 10px;">
+        <%= spot.note %>
+      </p>
+    <% end %>
+
+    <div class="d-flex align-items-center justify-content-between gap-3">
+      <!-- Likes: small heart counter -->
+      <div>
         <% liked = spot.likes.any? { |l| l.user_id == current_user.id } %>
 
         <% if liked %>
           <form action="/spots/<%= spot.id %>/likes" method="post" style="display:inline;">
             <input type="hidden" name="_method" value="delete">
             <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-            <button type="submit">Unlike</button>
+            <button type="submit"
+                    class="secondary"
+                    style="padding: 0.2rem 0.55rem; font-size: 0.95em;">
+              ♥ <%= spot.likes.size %>
+            </button>
           </form>
         <% else %>
           <form action="/spots/<%= spot.id %>/likes" method="post" style="display:inline;">
             <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-            <button type="submit">Like</button>
+            <button type="submit"
+                    class="secondary"
+                    style="padding: 0.2rem 0.55rem; font-size: 0.95em;">
+              ♡ <%= spot.likes.size %>
+            </button>
           </form>
-        <% end %>
-
-        <% is_creator = (spot.suggested_by_id == current_user.id) %>
-        <% if is_owner || is_creator %>
-          <form action="/spots/<%= spot.id %>" method="post" style="display:inline;">
-            <input type="hidden" name="_method" value="delete">
-            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-            <button type="submit" onclick="return confirm('Delete this spot?');">Delete spot</button>
-          </form>
-
-          <% is_owner = (@membership&.role == "owner") %>
-          <% is_creator = (spot.suggested_by_id == current_user.id) %>
-
-          <% if is_owner || is_creator %>
-            <a href="/spots/<%= spot.id %>/edit">Edit</a>
-          <% end %>
         <% end %>
       </div>
 
-      <div style="margin-top: 12px;">
-        <h4>Comments</h4>
+      <!-- Comments toggle -->
+      <div class="text-end">
+        <small style="opacity:0.8;"><%= spot.spot_comments.size %> comments</small>
+      </div>
+    </div>
 
-        <ul>
-          <% spot.spot_comments.each do |c| %>
-            <li>
-              <strong><%= c.user.username %>:</strong>
-              <%= c.body %>
+    <!-- Comments expandable -->
+    <details style="margin-top: 12px;">
+      <summary>Show comments</summary>
 
-              <% if c.user_id == current_user.id %>
-                <form action="/spot_comments/<%= c.id %>" method="post" style="display:inline;">
-                  <input type="hidden" name="_method" value="delete">
-                  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-                  <button type="submit">Delete</button>
-                </form>
-              <% end %>
+      <div style="margin-top: 10px;">
+        <% if spot.spot_comments.any? %>
+          <ul style="margin-top: 0;">
+            <% spot.spot_comments.each do |c| %>
+              <li>
+                <strong><%= c.user.username %>:</strong> <%= c.body %>
+
+                <% if c.user_id == current_user.id %>
+                  <form action="/spot_comments/<%= c.id %>" method="post" style="display:inline;">
+                    <input type="hidden" name="_method" value="delete">
+                    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+                    <button type="submit"
+                            class="secondary"
+                            style="padding: 0.15rem 0.45rem; font-size: 0.85em;">
+                      Delete
+                    </button>
+                  </form>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p><small>No comments yet.</small></p>
+        <% end %>
+
+        <form action="/spots/<%= spot.id %>/comments" method="post" class="d-flex gap-2 align-items-center">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          <input type="text" name="body" placeholder="Add a comment..." style="margin:0;">
+          <button type="submit"
+                  class="secondary"
+                  style="padding: 0.2rem 0.6rem; font-size: 0.9em;">
+            Post
+          </button>
+        </form>
+      </div>
+    </details>
+  </article>
+<% end %>
+
+<hr>
+
+<article>
+  <header class="d-flex justify-content-between align-items-center gap-3">
+    <h2 class="m-0">Itinerary</h2>
+
+    <form action="/trips/<%= @trip.id %>/itinerary_days" method="post" class="m-0">
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      <button type="submit">+ Add Day</button>
+    </form>
+  </header>
+
+  <% if @itinerary_days.any? %>
+    <% @itinerary_days.each do |day| %>
+      <article style="margin-top: 16px;">
+        <header class="d-flex justify-content-between align-items-center gap-3">
+          <div>
+            <h3 class="m-0">Day <%= day.day_number %></h3>
+            <% if day.date.present? %>
+              <small><%= day.date.strftime("%B %-d, %Y") %></small>
+            <% end %>
+          </div>
+
+          <% if @membership&.role == "owner" %>
+            <form action="/itinerary_days/<%= day.id %>" method="post" class="m-0">
+              <input type="hidden" name="_method" value="delete">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <button type="submit" class="secondary"
+                      onclick="return confirm('Delete this day and its items?');">
+                Delete day
+              </button>
+            </form>
+          <% end %>
+        </header>
+
+        <% items = day.itinerary_items.includes(:spot).order(:position) %>
+
+        <ul class="itinerary-list" data-day-id="<%= day.id %>" style="list-style: none; padding-left: 0; margin-top: 12px;">
+          <% items.each do |item| %>
+            <li class="itinerary-item"
+                draggable="true"
+                data-item-id="<%= item.id %>"
+                style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid #ddd; border-radius:8px; margin-bottom:8px;">
+              
+              <span style="display:flex; align-items:center; gap:10px;">
+                <span title="Drag to reorder" style="cursor: grab; user-select:none;">☰</span>
+                <span><%= item.spot.spot_name %></span>
+              </span>
+
+              <form action="/itinerary_items/<%= item.id %>" method="post" style="margin:0;">
+                <input type="hidden" name="_method" value="delete">
+                <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+                <button type="submit" class="secondary" style="padding: 0.2rem 0.55rem; font-size: 0.9em;">Remove</button>
+              </form>
             </li>
           <% end %>
         </ul>
 
-        <form action="/spots/<%= spot.id %>/comments" method="post" style="margin-top: 8px;">
+        <!-- Add spot to this day -->
+        <form action="/itinerary_days/<%= day.id %>/items" method="post"
+              class="d-flex gap-2 align-items-center mt-3">
           <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-          <input type="text" name="body" placeholder="Add a comment..." style="width: 60%;">
-          <button type="submit">Post</button>
+
+          <label class="m-0" style="white-space: nowrap;">Add spot:</label>
+
+          <select name="spot_id" class="m-0">
+            <% @spots.each do |spot| %>
+              <option value="<%= spot.id %>"><%= spot.spot_name %></option>
+            <% end %>
+          </select>
+
+          <button type="submit" class="secondary" style="padding: 0.25rem 0.75rem;">
+            Add
+          </button>
         </form>
-      </div>
-    </li>
+      </article>
+    <% end %>
+  <% else %>
+    <p>No itinerary days yet. Click “Add Day”.</p>
   <% end %>
-</ul>
+</article>
 
-<hr>
+<script>
+  (function() {
+    let draggedEl = null;
 
-<h2>Itinerary</h2>
+    function serializeIds(listEl) {
+      return Array.from(listEl.querySelectorAll(".itinerary-item"))
+        .map(li => li.dataset.itemId);
+    }
 
-<form action="/trips/<%= @trip.id %>/itinerary_days" method="post">
-  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-  <button type="submit">+ Add Day</button>
-</form>
+    function postNewOrder(listEl) {
+      const dayId = listEl.dataset.dayId;
+      const orderedIds = serializeIds(listEl);
 
-<% if @itinerary_days.any? %>
-  <% @itinerary_days.each do |day| %>
-    <div style="margin-top: 16px; padding: 12px; border: 1px solid #ddd;">
-      <h3>
-        Day <%= day.day_number %>
-        <% if @membership&.role == "owner" %>
-          <form action="/itinerary_days/<%= day.id %>" method="post" style="display:inline;">
-            <input type="hidden" name="_method" value="delete">
-            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-            <button type="submit" onclick="return confirm('Delete this day and its items?');">Delete day</button>
-          </form>
-        <% end %>
-      </h3>
+      // send move request using any item id (we'll use the first one just to hit the route)
+      // BUT we already have /itinerary_items/:id/move, so we'll call move on the dragged item id.
+      const itemId = draggedEl ? draggedEl.dataset.itemId : orderedIds[0];
+      if (!itemId) return;
 
-      <ul>
-        <% day.itinerary_items.order(:position).each do |item| %>
-          <li>
-            <%= item.position %>. <%= item.spot.spot_name %>
+      fetch(`/itinerary_items/${itemId}/move`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').getAttribute("content")
+        },
+        body: JSON.stringify({ ordered_ids: orderedIds })
+      });
+    }
 
-            <form action="/itinerary_items/<%= item.id %>" method="post" style="display:inline;">
-              <input type="hidden" name="_method" value="delete">
-              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-              <button type="submit">Remove</button>
-            </form>
+    document.querySelectorAll(".itinerary-list").forEach((listEl) => {
+      listEl.addEventListener("dragstart", (e) => {
+        const li = e.target.closest(".itinerary-item");
+        if (!li) return;
+        draggedEl = li;
+        li.style.opacity = "0.6";
+        e.dataTransfer.effectAllowed = "move";
+      });
 
-            <form action="/itinerary_items/<%= item.id %>" method="post" style="display:inline;">
-              <input type="hidden" name="_method" value="patch">
-              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-              <input type="number" name="position" min="1" value="<%= item.position %>" style="width: 70px;">
-              <button type="submit">Set order</button>
-            </form>
-          </li>
-        <% end %>
-      </ul>
+      listEl.addEventListener("dragend", (e) => {
+        if (draggedEl) draggedEl.style.opacity = "1";
+        draggedEl = null;
+      });
 
-      <form action="/itinerary_days/<%= day.id %>/items" method="post">
-        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      listEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        const over = e.target.closest(".itinerary-item");
+        if (!over || !draggedEl || over === draggedEl) return;
 
-        <label>Add spot to this day:</label>
-        <select name="spot_id">
-          <% @spots.each do |spot| %>
-            <option value="<%= spot.id %>"><%= spot.spot_name %></option>
-          <% end %>
-        </select>
+        const rect = over.getBoundingClientRect();
+        const after = (e.clientY - rect.top) > (rect.height / 2);
 
-        <button type="submit">Add</button>
-      </form>
-    </div>
-  <% end %>
-<% else %>
-  <p>No itinerary days yet. Click “Add Day”.</p>
-<% end %>
+        if (after) {
+          over.after(draggedEl);
+        } else {
+          over.before(draggedEl);
+        }
+      });
+
+      listEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (!draggedEl) return;
+        postNewOrder(listEl);
+      });
+    });
+  })();
+</script>

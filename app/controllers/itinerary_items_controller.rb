@@ -53,6 +53,32 @@ class ItineraryItemsController < ApplicationController
     redirect_to "/trips/#{trip.id}", notice: "Removed from itinerary."
   end
 
+  def move
+    item = ItineraryItem.find(params[:id])
+    day = item.itinerary_day
+
+    # basic permission: must be a member of the trip
+    unless day.trip.users.exists?(id: current_user.id)
+      redirect_to "/trips", alert: "You do not have access to that trip."
+      return
+    end
+
+    ordered_ids = params[:ordered_ids] || []
+    ordered_ids = ordered_ids.map(&:to_i)
+
+    # safety: only reorder items that belong to this day
+    valid_ids = day.itinerary_items.where(id: ordered_ids).pluck(:id)
+    return redirect_to("/trips/#{day.trip.id}", alert: "Invalid reorder request.") if valid_ids.size != ordered_ids.size
+
+    ItineraryItem.transaction do
+      ordered_ids.each_with_index do |it_id, idx|
+        ItineraryItem.where(id: it_id).update_all(position: idx + 1)
+      end
+    end
+
+    head :ok
+  end
+
   private
 
   def set_item

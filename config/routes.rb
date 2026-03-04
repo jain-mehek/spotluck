@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   post("/itinerary_days/:itinerary_day_id/items", { controller: "itinerary_items", action: "create" })
   patch("/itinerary_items/:id", { controller: "itinerary_items", action: "update" })
   delete("/itinerary_items/:id", { controller: "itinerary_items", action: "destroy" })
+  patch("/itinerary_items/:id/move", { controller: "itinerary_items", action: "move" })
 
   # Trip Memberships
   post("/trips/:trip_id/memberships", { controller: "trip_memberships", action: "create" })
