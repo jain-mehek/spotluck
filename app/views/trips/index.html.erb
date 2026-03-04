@@ -1,0 +1,14 @@
+<h1>My Trips</h1>
+
+<p><a href="/trips/new">+ New Trip</a></p>
+
+<ul>
+  <% @trips.each do |trip| %>
+    <li>
+      <a href="/trips/<%= trip.id %>"><%= trip.trip_name %></a>
+      <% if trip.start_date && trip.end_date %>
+        (<%= trip.start_date %> → <%= trip.end_date %>)
+      <% end %>
+    </li>
+  <% end %>
+</ul>

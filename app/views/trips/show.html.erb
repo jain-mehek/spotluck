@@ -1,0 +1,108 @@
+<h1><%= @trip.trip_name %></h1>
+<p><strong>Place:</strong> <%= @trip.place.presence || "—" %></p>
+<p><strong>Dates:</strong>
+  <% if @trip.start_date && @trip.end_date %>
+    <%= @trip.start_date %> → <%= @trip.end_date %>
+  <% else %>
+    —
+  <% end %>
+</p>
+
+<hr>
+
+<h2>Members</h2>
+<ul>
+  <% @memberships.each do |m| %>
+    <li>
+      <%= m.user.username %> (<%= m.user.email %>) — <%= m.role || "member" %>
+    </li>
+  <% end %>
+</ul>
+
+<hr>
+
+<h2>Spots</h2>
+<p><a href="/trips/<%= @trip.id %>/spots/new">+ Add spot</a></p>
+
+<ul>
+  <% @spots.each do |spot| %>
+    <li>
+      <strong><%= spot.spot_name %></strong>
+      <% if spot.category.present? %> — <%= spot.category %><% end %>
+      <% if spot.note.present? %><br><em><%= spot.note %></em><% end %>
+      <br>
+      <small>Added by <%= spot.suggested_by.username %></small>
+    </li>
+  <% end %>
+</ul>
+
+<h2>Map</h2>
+<div id="trip-map" style="height: 400px; width: 100%; border: 1px solid #ddd;"></div>
+
+<script>
+  window.SPOTLUCK_SPOTS = <%= raw(@spots.to_json(only: [:id, :spot_name, :lat, :lng, :category])) %>;
+</script>
+
+<script>
+  function categoryColor(category) {
+    switch ((category || "").toLowerCase()) {
+      case "restaurant": return "red";
+      case "museum": return "blue";
+      case "bar": return "purple";
+      case "park": return "green";
+      default: return "gray";
+    }
+  }
+
+  function initTripMap() {
+    const spots = window.SPOTLUCK_SPOTS || [];
+
+    const defaultCenter = { lat: 41.8781, lng: -87.6298 }; // Chicago fallback
+    const firstSpot = spots.find(s => s.lat && s.lng);
+    const center = firstSpot ? { lat: Number(firstSpot.lat), lng: Number(firstSpot.lng) } : defaultCenter;
+
+    const map = new google.maps.Map(document.getElementById("trip-map"), {
+      zoom: firstSpot ? 12 : 4,
+      center: center
+    });
+
+    const bounds = new google.maps.LatLngBounds();
+
+    spots.forEach((s) => {
+      if (!s.lat || !s.lng) return;
+
+      const pos = { lat: Number(s.lat), lng: Number(s.lng) };
+
+      const marker = new google.maps.Marker({
+        position: pos,
+        map: map,
+        title: s.spot_name,
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 8,
+          fillColor: categoryColor(s.category),
+          fillOpacity: 1,
+          strokeWeight: 1
+        }
+      });
+
+      const info = new google.maps.InfoWindow({
+        content: `<strong>${s.spot_name}</strong><br>${s.category || ""}`
+      });
+
+      marker.addListener("click", () => info.open({ map, anchor: marker }));
+
+      bounds.extend(pos);
+    });
+
+    if (spots.length > 0 && !bounds.isEmpty()) {
+      map.fitBounds(bounds);
+    }
+  }
+</script>
+
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=<%= ENV["GOOGLE_MAPS_API_KEY"] %>&callback=initTripMap">
+</script>
+
+<p><a href="/trips">Back to trips</a></p>

@@ -1,0 +1,58 @@
+<h1>Add a Spot to <%= @trip.trip_name %></h1>
+
+<% if flash[:alert] %>
+  <p style="color:red;"><%= flash[:alert] %></p>
+<% end %>
+
+<form action="/trips/<%= @trip.id %>/spots" method="post">
+  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+
+  <div>
+    <label>Name</label>
+    <input type="text" name="spot[spot_name]" value="<%= @spot.spot_name %>">
+  </div>
+
+  <div>
+    <label>Address</label>
+    <input type="text" name="spot[address]" value="<%= @spot.address %>">
+  </div>
+
+  <div>
+    <label>Latitude</label>
+    <input type="text" name="spot[lat]" value="<%= @spot.lat %>">
+  </div>
+
+  <div>
+    <label>Longitude</label>
+    <input type="text" name="spot[lng]" value="<%= @spot.lng %>">
+  </div>
+
+  <div>
+    <label>Google Place ID</label>
+    <input type="text" name="spot[google_place_id]" value="<%= @spot.google_place_id %>">
+    <p style="font-size: 0.9em; color: #666;">
+      For now, type a placeholder like <code>manual_123</code>. Later this will be filled automatically by Google.
+    </p>
+  </div>
+
+  <div>
+    <label>Category</label>
+    <select name="spot[category]">
+      <option value="">-- choose --</option>
+      <option value="restaurant">restaurant</option>
+      <option value="museum">museum</option>
+      <option value="bar">bar</option>
+      <option value="park">park</option>
+      <option value="activity">activity</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Why this place? (note)</label>
+    <textarea name="spot[note]"><%= @spot.note %></textarea>
+  </div>
+
+  <button type="submit">Save Spot</button>
+</form>
+
+<p><a href="/trips/<%= @trip.id %>">Back to trip</a></p>

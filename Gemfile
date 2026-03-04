@@ -18,6 +18,7 @@ gem "http"                            # Simple HTTP client for APIs
 gem "rollbar"                         # Error tracking in production
 gem "appdev_support"                  # Learning helpers (nicer error messages, etc.)
 gem "bcrypt", "~> 3.1.7"
+gem "dotenv-rails", groups: [:development, :test]
 
 group :development, :test do
   gem "debug", platforms: %i[mri windows], require: "debug/prelude" # Ruby debugger
