@@ -57,7 +57,6 @@ class ItineraryItemsController < ApplicationController
     item = ItineraryItem.find(params[:id])
     day = item.itinerary_day
 
-    # basic permission: must be a member of the trip
     unless day.trip.users.exists?(id: current_user.id)
       redirect_to "/trips", alert: "You do not have access to that trip."
       return
@@ -66,7 +65,6 @@ class ItineraryItemsController < ApplicationController
     ordered_ids = params[:ordered_ids] || []
     ordered_ids = ordered_ids.map(&:to_i)
 
-    # safety: only reorder items that belong to this day
     valid_ids = day.itinerary_items.where(id: ordered_ids).pluck(:id)
     return redirect_to("/trips/#{day.trip.id}", alert: "Invalid reorder request.") if valid_ids.size != ordered_ids.size
 

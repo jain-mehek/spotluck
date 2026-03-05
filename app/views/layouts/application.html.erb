@@ -8,18 +8,18 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <!-- Pico CSS + Bootstrap utilities + FirstDraft Pico enhancements (from your class reference) -->
+    <!-- Pico CSS + Bootstrap utilities + FirstDraft Pico enhancements -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/twbs/bootstrap@main/dist/css/bootstrap-utilities.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/firstdraft/pico.firstdraft.css@latest/pico.firstdraft.css">
 
-    <!-- Google Maps + CSS framework compatibility (prevents the “big blue squares” issue) -->
+    <!-- to prevent google maps from being affected by pico styling -->
     <style>
-      /* Don't let global framework CSS break Google Maps internal DOM */
+      /* don't let global framework CSS break Google Maps */
       #trip-map, #trip-map * { box-sizing: content-box !important; }
       #trip-map img { max-width: none !important; max-height: none !important; }
 
-      /* Undo Pico's button styling inside the map container */
+      /* undo pico's button styling inside the map container */
       #trip-map button,
       #trip-map [role="button"],
       #trip-map input,
@@ -40,7 +40,7 @@
         border-radius: 0 !important;
       }
 
-      /* Make itinerary rows slimmer */
+      /* makes itinerary rows slimmer */
       .itinerary-item {
         padding: 4px 8px !important;
         margin-bottom: 6px !important;
@@ -49,9 +49,9 @@
         line-height: 1.2 !important;
       }
 
-      /* Small unobtrusive X button (same vibe as borders) */
+      /* unobtrusive cross out button */
       .itinerary-item .it-x {
-        all: unset !important;                 /* removes Pico + browser button styles */
+        all: unset !important;
         -webkit-appearance: none !important;
         appearance: none !important;
 
@@ -66,7 +66,7 @@
         line-height: 1 !important;
         font-weight: 600 !important;
 
-        color: #aaa !important;                /* border-ish */
+        color: #aaa !important; 
         cursor: pointer !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -75,19 +75,19 @@
         box-shadow: none !important;
       }
 
-      /* hover: slightly darker, still unobtrusive */
+      
       .itinerary-item .it-x:hover {
         color: #666 !important;
       }
 
-      /* remove the blue focus box */
+      /* remove the blue box */
       .itinerary-item .it-x:focus,
       .itinerary-item .it-x:focus-visible {
         outline: none !important;
         box-shadow: none !important;
       }
 
-      /* optional: make the drag handle a bit tighter too */
+      /* makes the drag handle tighter too */
       .itinerary-item [title="Drag to reorder"] {
         line-height: 1 !important;
       }
@@ -141,7 +141,7 @@
     <main>
       <div class="container-two-thirds">
 
-        <!-- Breadcrumbs (optional per page) -->
+        <!-- Breadcrumbs -->
         <% if content_for?(:breadcrumb) %>
           <%= yield :breadcrumb %>
         <% end %>

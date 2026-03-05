@@ -23,7 +23,6 @@ class SpotCommentsController < ApplicationController
   end
 
   def destroy
-    # Only allow comment author to delete (simple rule)
     if @comment.user_id != current_user.id
       redirect_back fallback_location: "/trips/#{@comment.spot.trip_id}", alert: "Not allowed."
       return

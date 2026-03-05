@@ -172,7 +172,7 @@
 <% @spots.each do |spot| %>
   <% is_creator = (spot.suggested_by_id == current_user.id) %>
 
-  <% # --- category color mapping (same as your map groups) --- %>
+  <% # --- category color mapping --- %>
   <% if spot.category.present? %>
     <% category = spot.category.downcase %>
     <% color =
@@ -231,7 +231,7 @@
     <% end %>
 
     <div class="d-flex align-items-center justify-content-between gap-3">
-      <!-- Likes: small heart counter -->
+      <!-- small heart counter for likes-->
       <div>
         <% liked = spot.likes.any? { |l| l.user_id == current_user.id } %>
 
@@ -257,13 +257,13 @@
         <% end %>
       </div>
 
-      <!-- Comments toggle -->
+      <!-- comments toggle -->
       <div class="text-end">
         <small style="opacity:0.8;"><%= spot.spot_comments.size %> comments</small>
       </div>
     </div>
 
-    <!-- Comments expandable -->
+    <!-- comments expandable -->
     <details style="margin-top: 12px;">
       <summary>Show comments</summary>
 
@@ -418,8 +418,6 @@
       const dayId = listEl.dataset.dayId;
       const orderedIds = serializeIds(listEl);
 
-      // send move request using any item id (we'll use the first one just to hit the route)
-      // BUT we already have /itinerary_items/:id/move, so we'll call move on the dragged item id.
       const itemId = draggedEl ? draggedEl.dataset.itemId : orderedIds[0];
       if (!itemId) return;
 

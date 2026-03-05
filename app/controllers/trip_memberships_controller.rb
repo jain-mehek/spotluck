@@ -9,7 +9,6 @@ class TripMembershipsController < ApplicationController
       return
     end
 
-    # Only owner can add members (simple + safe)
     current_membership = TripMembership.find_by(trip: trip, user: current_user)
     unless current_membership&.role == "owner"
       redirect_to "/trips/#{trip.id}", alert: "Only the trip owner can add members."
@@ -43,7 +42,6 @@ class TripMembershipsController < ApplicationController
       return
     end
 
-    # Prevent removing the last owner (simple protection)
     if membership.role == "owner"
       redirect_to "/trips/#{trip.id}", alert: "Cannot remove the owner."
       return
