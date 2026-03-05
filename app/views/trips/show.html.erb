@@ -331,7 +331,7 @@
 
 <% if @itinerary_days.any? %>
   <% @itinerary_days.each do |day| %>
-    <article style="margin-bottom: 16px;">
+    <article id="day-<%= day.id %>" style="margin-bottom: 16px;">
       <header class="d-flex justify-content-between align-items-center gap-3">
         <div>
           <h3 class="m-0">Day <%= day.day_number %></h3>
@@ -360,7 +360,7 @@
             data-day-id="<%= day.id %>"
             style="list-style:none; padding-left:0; margin: 12px 0 0 0;">
           <% items.each do |item| %>
-            <li class="itinerary-item"
+            <li id="item-<%= item.id %>" class="itinerary-item"
                 draggable="true"
                 data-item-id="<%= item.id %>"
                 style="display:flex; align-items:center; justify-content:space-between; gap:10px;
