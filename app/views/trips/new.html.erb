@@ -1,3 +1,12 @@
+<% content_for :breadcrumb do %>
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/trips">Trips</a></li>
+      <li>New Trip</li>
+    </ul>
+  </nav>
+<% end %>
+
 <h1>New Trip</h1>
 
 <% if flash[:alert] %>
@@ -29,5 +38,3 @@
 
   <button type="submit">Create Trip</button>
 </form>
-
-<p><a href="/trips">Back to trips</a></p>

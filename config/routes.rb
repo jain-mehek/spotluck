@@ -16,6 +16,9 @@ Rails.application.routes.draw do
   get("/trips/new",    { controller: "trips", action: "new" })
   post("/trips",       { controller: "trips", action: "create" })
   get("/trips/:id",    { controller: "trips", action: "show" })
+  get("/trips/:id/edit", { controller: "trips", action: "edit" })
+  patch("/trips/:id",    { controller: "trips", action: "update" })
+  delete("/trips/:id",   { controller: "trips", action: "destroy" })
 
   # Spots
   get("/trips/:trip_id/spots/new", { controller: "spots", action: "new" })

@@ -1,14 +1,31 @@
 <h1>My Trips</h1>
 
-<p><a href="/trips/new">+ New Trip</a></p>
+<p>
+  <a href="/trips/new" role="button">+ New Trip</a>
+</p>
 
-<ul>
+<% if @trips.any? %>
   <% @trips.each do |trip| %>
-    <li>
-      <a href="/trips/<%= trip.id %>"><%= trip.trip_name %></a>
-      <% if trip.start_date && trip.end_date %>
-        (<%= trip.start_date %> → <%= trip.end_date %>)
-      <% end %>
-    </li>
+    <article style="padding: 12px 16px;">
+      <a href="/trips/<%= trip.id %>"
+         style="display:flex; justify-content:space-between; align-items:center; text-decoration:none; color:inherit;">
+        
+        <div>
+          <strong><%= trip.trip_name %></strong>
+          <% if trip.start_date && trip.end_date %>
+            <div>
+              <small>
+                <%= trip.start_date.strftime("%b %-d, %Y") %> → 
+                <%= trip.end_date.strftime("%b %-d, %Y") %>
+              </small>
+            </div>
+          <% end %>
+        </div>
+
+        <span style="opacity:0.5; font-size:1.2rem;">›</span>
+      </a>
+    </article>
   <% end %>
-</ul>
+<% else %>
+  <p>No trips yet.</p>
+<% end %>
