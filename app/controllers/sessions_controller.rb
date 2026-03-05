@@ -1,5 +1,6 @@
 class SessionsController < ApplicationController
   def new
+    redirect_to "/trips" and return if current_user
   end
 
   def create
@@ -7,7 +8,7 @@ class SessionsController < ApplicationController
 
     if user && user.authenticate(params[:password])
       session[:user_id] = user.id
-      redirect_to "/", notice: "Logged in!"
+      redirect_to "/trips", notice: "Logged in!"
     else
       flash.now[:alert] = "Invalid email or password."
       render :new, status: :unprocessable_entity
