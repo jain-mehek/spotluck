@@ -1,0 +1,42 @@
+<% content_for :breadcrumb do %>
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/trips">Trips</a></li>
+      <li><a href="/trips/<%= @trip.id %>"><%= @trip.trip_name %></a></li>
+      <li>Edit</li>
+    </ul>
+  </nav>
+<% end %>
+
+<h1>Edit Trip</h1>
+
+<% if flash[:alert] %>
+  <p style="color:red;"><%= flash[:alert] %></p>
+<% end %>
+
+<form action="/trips/<%= @trip.id %>" method="post">
+  <input type="hidden" name="_method" value="patch">
+  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+
+  <div>
+    <label>Trip name</label>
+    <input type="text" name="trip[trip_name]" value="<%= @trip.trip_name %>">
+  </div>
+
+  <div>
+    <label>Place (optional)</label>
+    <input type="text" name="trip[place]" value="<%= @trip.place %>">
+  </div>
+
+  <div>
+    <label>Start date</label>
+    <input type="date" name="trip[start_date]" value="<%= @trip.start_date %>">
+  </div>
+
+  <div>
+    <label>End date</label>
+    <input type="date" name="trip[end_date]" value="<%= @trip.end_date %>">
+  </div>
+
+  <button type="submit">Save Changes</button>
+</form>
