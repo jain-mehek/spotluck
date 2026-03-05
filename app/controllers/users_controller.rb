@@ -8,7 +8,7 @@ class UsersController < ApplicationController
 
     if @user.save
       session[:user_id] = @user.id
-      redirect_to "/", notice: "Welcome to Spotluck!"
+      redirect_to "/trips", notice: "Welcome to Spotluck!"
     else
       flash.now[:alert] = @user.errors.full_messages.to_sentence
       render :new, status: :unprocessable_entity
